@@ -267,7 +267,7 @@
   <div class="wrap">
     <div class="eyebrow">Bethel CRC &middot; Waupun, WI &middot; Middle School</div>
     <h1>SWaT</h1>
-    <p>Middle School Night at Bethel, on the 2nd Wednesday of the month. This year we're asking why we believe what we believe.</p>
+    <p>Middle School Night at Bethel, on the 2nd Wednesday of the month from 6:30-8:00pm. This year we're asking why we believe what we believe.</p>
   </div>
 </header>
 
@@ -347,11 +347,13 @@
         <div>
           <div class="eyebrow">Next SWaT &middot; ${relative(e.date)}</div>
           <h2>${esc(e.theme || title(e))}</h2>
-          <div class="meta">${LONG_DAYS[e.date.getDay()]}, ${MONTHS[e.date.getMonth()]} ${e.date.getDate()}${e.theme ? " &middot; SWaT" : ""}</div>
+          <div class="meta">${LONG_DAYS[e.date.getDay()]}, ${MONTHS[e.date.getMonth()]} ${e.date.getDate()}${e.time ? ` &middot; ${esc(e.time)}` : ""}${e.theme ? " &middot; SWaT" : ""}</div>
         </div>`;
 
       const rest = events.slice(1);
-      document.getElementById("upcoming").innerHTML = rest.length ? rest.map(e => `
+      document.getElementById("upcoming").innerHTML = rest.length ? rest.map(e => {
+        const subParts = [e.theme ? esc(title(e)) : "", e.time ? esc(e.time) : ""].filter(Boolean);
+        return `
         <li>
           <div class="when">
             <div class="m">${MONTHS[e.date.getMonth()]}</div>
@@ -360,9 +362,10 @@
           </div>
           <div>
             <div class="what">${esc(e.theme || title(e))}</div>
-            ${e.theme ? `<div class="sub">${esc(title(e))}</div>` : ""}
+            ${subParts.length ? `<div class="sub">${subParts.join(" &middot; ")}</div>` : ""}
           </div>
-        </li>`).join("") : `<li class="notice">That's the last one this season.</li>`;
+        </li>`;
+      }).join("") : `<li class="notice">That's the last one this season.</li>`;
     }
 
     const nextIndex = BYPS.swatSeries.findIndex(s => s.date >= today);
